@@ -16,9 +16,27 @@ namespace ArcaneOnyx.BH3.Samples.Tests.PlayMode
     public abstract class SampleSceneFixture : PlayModeAgentFixture
     {
         protected const float FrameSeconds = 0.05f;
-        private const string SamplesFolder = "Assets/ArcaneOnyx/BH3/Samples/";
-
         private Scene scene;
+
+#if UNITY_EDITOR
+        private static string samplesFolder;
+
+        /// <summary>The samples folder, wherever BH3 was installed: found from where this script sits.</summary>
+        private static string SamplesFolder => samplesFolder ??= FindSamplesFolder();
+
+        private static string FindSamplesFolder()
+        {
+            string thisScript = UnityEditor.AssetDatabase.FindAssets($"t:MonoScript {nameof(SampleSceneFixture)}")
+                .Select(UnityEditor.AssetDatabase.GUIDToAssetPath)
+                .FirstOrDefault(path => System.IO.Path.GetFileName(path) == nameof(SampleSceneFixture) + ".cs");
+            Assert.IsNotNull(thisScript, "Could not find " + nameof(SampleSceneFixture) + ".cs in the asset database.");
+
+            string playModeFolder = System.IO.Path.GetDirectoryName(thisScript);
+            string testFolder = System.IO.Path.GetDirectoryName(playModeFolder);
+            string samples = System.IO.Path.GetDirectoryName(testFolder);
+            return samples.Replace('\\', '/') + "/";
+        }
+#endif
 
         protected abstract string SampleName { get; }
 

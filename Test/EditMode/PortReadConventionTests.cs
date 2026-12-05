@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace ArcaneOnyx.BehaviorTree.Tests
@@ -74,13 +75,21 @@ namespace ArcaneOnyx.BehaviorTree.Tests
             @"[^\.\w]TryResolve\s*\(\s*\w+\s*,\s*out\s");
 
         /// <summary>
-        /// The runtime source, or <c>null</c> when it is not on disk where this test can see it — BH3 is a
-        /// submodule and a consumer may have it anywhere, so a missing folder means "cannot check", never
-        /// "nothing to check".
+        /// The runtime source, found from where this test file sits, or <c>null</c> when it is not on disk
+        /// beside it — BH3 is a submodule and a consumer may have it anywhere, so a missing folder means
+        /// "cannot check", never "nothing to check".
         /// </summary>
         private static string RuntimeDirectory()
         {
-            var path = Path.Combine(Application.dataPath, "ArcaneOnyx", "BH3", "Runtime");
+            var thisScript = AssetDatabase.FindAssets($"t:MonoScript {nameof(PortReadConventionTests)}")
+                                          .Select(AssetDatabase.GUIDToAssetPath)
+                                          .FirstOrDefault(p => Path.GetFileName(p) == nameof(PortReadConventionTests) + ".cs");
+            if (thisScript == null) return null;
+
+            var editModeFolder = Path.GetDirectoryName(thisScript);
+            var testFolder = Path.GetDirectoryName(editModeFolder);
+            var bh3Folder = Path.GetDirectoryName(testFolder);
+            var path = Path.GetFullPath(Path.Combine(bh3Folder, "Runtime"));
 
             return Directory.Exists(path) ? path : null;
         }
@@ -91,7 +100,7 @@ namespace ArcaneOnyx.BehaviorTree.Tests
 
             if (directory == null)
             {
-                Assert.Ignore("BH3 runtime sources are not under Assets/ArcaneOnyx/BH3; nothing to scan.");
+                Assert.Ignore("BH3 runtime sources were not found beside this test; nothing to scan.");
             }
 
             return Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories);
