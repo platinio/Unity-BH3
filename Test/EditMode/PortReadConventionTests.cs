@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace ArcaneOnyx.BehaviorTree.Tests
@@ -73,29 +74,25 @@ namespace ArcaneOnyx.BehaviorTree.Tests
         private static readonly Regex PortComponentResolve = new Regex(
             @"[^\.\w]TryResolve\s*\(\s*\w+\s*,\s*out\s");
 
-        /// <summary>
-        /// The runtime source, or <c>null</c> when it is not on disk where this test can see it — BH3 is a
-        /// submodule and a consumer may have it anywhere, so a missing folder means "cannot check", never
-        /// "nothing to check".
-        /// </summary>
         private static string RuntimeDirectory()
         {
-            var path = Path.Combine(Application.dataPath, "ArcaneOnyx", "BH3", "Runtime");
+            var scriptFileName = nameof(PortReadConventionTests) + ".cs";
+            var thisScriptPath = AssetDatabase.FindAssets($"t:MonoScript {nameof(PortReadConventionTests)}")
+                                              .Select(AssetDatabase.GUIDToAssetPath)
+                                              .FirstOrDefault(path => Path.GetFileName(path) == scriptFileName);
+            Assert.That(thisScriptPath, Is.Not.Null, $"could not find {scriptFileName} in the asset database");
 
-            return Directory.Exists(path) ? path : null;
+            var editModeFolder = Path.GetDirectoryName(thisScriptPath);
+            var testFolder = Path.GetDirectoryName(editModeFolder);
+            var bh3Folder = Path.GetDirectoryName(testFolder);
+            var runtimeFolder = Path.GetFullPath(Path.Combine(bh3Folder, "Runtime"));
+            Assert.That(Directory.Exists(runtimeFolder), Is.True, $"BH3's runtime sources are not beside this test, at {runtimeFolder}");
+
+            return runtimeFolder;
         }
 
-        private static IEnumerable<string> RuntimeSources()
-        {
-            var directory = RuntimeDirectory();
-
-            if (directory == null)
-            {
-                Assert.Ignore("BH3 runtime sources are not under Assets/ArcaneOnyx/BH3; nothing to scan.");
-            }
-
-            return Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories);
-        }
+        private static IEnumerable<string> RuntimeSources() =>
+            Directory.EnumerateFiles(RuntimeDirectory(), "*.cs", SearchOption.AllDirectories);
 
         private static string Relative(string file) =>
             file.Substring(Application.dataPath.Length).Replace('\\', '/').TrimStart('/');
