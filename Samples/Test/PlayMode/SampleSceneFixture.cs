@@ -16,25 +16,22 @@ namespace ArcaneOnyx.BH3.Samples.Tests.PlayMode
     public abstract class SampleSceneFixture : PlayModeAgentFixture
     {
         protected const float FrameSeconds = 0.05f;
+
         private Scene scene;
 
 #if UNITY_EDITOR
-        private static string samplesFolder;
-
-        /// <summary>The samples folder, wherever BH3 was installed: found from where this script sits.</summary>
-        private static string SamplesFolder => samplesFolder ??= FindSamplesFolder();
-
-        private static string FindSamplesFolder()
+        private static string SamplesFolder()
         {
-            string thisScript = UnityEditor.AssetDatabase.FindAssets($"t:MonoScript {nameof(SampleSceneFixture)}")
+            string scriptFileName = nameof(SampleSceneFixture) + ".cs";
+            string thisScriptPath = UnityEditor.AssetDatabase.FindAssets($"t:MonoScript {nameof(SampleSceneFixture)}")
                 .Select(UnityEditor.AssetDatabase.GUIDToAssetPath)
-                .FirstOrDefault(path => System.IO.Path.GetFileName(path) == nameof(SampleSceneFixture) + ".cs");
-            Assert.IsNotNull(thisScript, "Could not find " + nameof(SampleSceneFixture) + ".cs in the asset database.");
+                .FirstOrDefault(path => System.IO.Path.GetFileName(path) == scriptFileName);
+            Assert.IsNotNull(thisScriptPath, "Could not find " + scriptFileName + " in the asset database.");
 
-            string playModeFolder = System.IO.Path.GetDirectoryName(thisScript);
+            string playModeFolder = System.IO.Path.GetDirectoryName(thisScriptPath);
             string testFolder = System.IO.Path.GetDirectoryName(playModeFolder);
-            string samples = System.IO.Path.GetDirectoryName(testFolder);
-            return samples.Replace('\\', '/') + "/";
+            string samplesFolder = System.IO.Path.GetDirectoryName(testFolder);
+            return samplesFolder.Replace('\\', '/') + "/";
         }
 #endif
 
@@ -48,7 +45,7 @@ namespace ArcaneOnyx.BH3.Samples.Tests.PlayMode
             Time.captureDeltaTime = FrameSeconds;
             BehaviorTreeFlightRecorders.GloballyEnabled = true;
             scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
-                SamplesFolder + SampleName + "/" + SampleName + ".unity", new LoadSceneParameters(LoadSceneMode.Additive));
+                SamplesFolder() + SampleName + "/" + SampleName + ".unity", new LoadSceneParameters(LoadSceneMode.Additive));
             yield return null;
             SceneManager.SetActiveScene(scene);
 #else
@@ -86,7 +83,7 @@ namespace ArcaneOnyx.BH3.Samples.Tests.PlayMode
         protected static Guid NodeIn(string sampleName, string treeName, string nodeName)
         {
 #if UNITY_EDITOR
-            string path = SamplesFolder + sampleName + "/Trees/" + treeName + ".asset";
+            string path = SamplesFolder() + sampleName + "/Trees/" + treeName + ".asset";
             var tree = UnityEditor.AssetDatabase.LoadAssetAtPath<BehaviorTreeGraphAsset>(path);
             Assert.IsNotNull(tree, "There is no tree at " + path + ".");
             BehaviorTreeNode node = tree.graph.Nodes.FirstOrDefault(candidate => candidate != null && candidate.IsVisible && candidate.NodeName == nodeName);
