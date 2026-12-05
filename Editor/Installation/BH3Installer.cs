@@ -23,8 +23,8 @@ namespace ArcaneOnyx.BehaviorTree.Installation
         /// <summary>
         /// The assemblies the reference project's Visual Scripting settings carry beyond the package
         /// defaults, keeping only those that belong to BH3 or to the modules it depends on. That leaves
-        /// these two: VisualScriptingExtension and BlockVariables are not in the reference settings either,
-        /// since their units are found without it. Entries from any other module are deliberately absent.
+        /// these two: VisualScriptingExtension is not in the reference settings either,
+        /// since its units are found without it. Entries from any other module are deliberately absent.
         /// </summary>
         public static readonly IReadOnlyList<string> RequiredAssemblies = new[]
         {

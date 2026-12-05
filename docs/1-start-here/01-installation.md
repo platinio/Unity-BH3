@@ -43,7 +43,6 @@ ArcaneOnyx modules BH3 is built on are bundled inside it, so there is nothing el
    Assets/ArcaneOnyx/BH3/                   ← the tool
      Dependencies/GraphCore/                ← the graph window, canvas, port system and Blackboard panel
      Dependencies/VisualScriptingExtension/ ← Functions: named, reusable Visual Scripting graphs with a contract
-     Dependencies/BlockVariables/           ← variable storage used by the Blackboard
    ```  
 
 4. Let Unity compile. BH3 registers a `MODULE_BH3_EXIST` scripting define on first load so other modules can
