@@ -88,7 +88,8 @@ to fill a port that has no default.
 `Boolean` · `Float` · `Integer` · `String` · `Vector2` · `Vector3` · `Variable Key` · `TPS Query` ·
 `This GameObject` · `This Transform`
 
-`TPS Query` only exists when the Tactical Position Selection module is installed.
+`TPS Query` only exists when the Tactical Position Selection module is installed and the bridge is switched on
+(see below).
 
 ## Math
 
@@ -118,8 +119,8 @@ Every input defaults to 0, except `Divide`'s `B`, which defaults to 1.
 | Wait Until Reach Nav Target Position | `WaitUntilReachNavTargetPosition` | Runs until the agent is within its stopping distance of its destination |
 | Set Nav Agent Speed | `SetNavAgentSpeed` | Makes the NavMeshAgent walk at `Speed` metres per second until something sets another speed. `Speed` must be fed |
 | Stop Nav Agent | `StopNavAgent` | Stops the NavMeshAgent |
-| Tactical Position Selection | `TacticalPositionSelection` | Runs a TPS query and outputs `SelectedPosition` and `HasPosition`. Needs the Tactical Position Selection module |
-| Tactical Position Selection (Scheduled) | `ScheduledTacticalPositionSelection` | Schedules a TPS query on the shared scheduler and runs until it answers, usually one to three frames; succeeds when the winner clears `MinimumScore`, fails otherwise, and cancels the query if the node is left early. Outputs `SelectedPosition` and `HasPosition`. Needs the Tactical Position Selection module |
+| Tactical Position Selection | `TacticalPositionSelection` | Runs a TPS query and outputs `SelectedPosition` and `HasPosition`. Needs the Tactical Position Selection module; a project can switch it off, see below |
+| Tactical Position Selection (Scheduled) | `ScheduledTacticalPositionSelection` | Schedules a TPS query on the shared scheduler and runs until it answers, usually one to three frames; succeeds when the winner clears `MinimumScore`, fails otherwise, and cancels the query if the node is left early. Outputs `SelectedPosition` and `HasPosition`. Needs the Tactical Position Selection module; a project can switch it off, see below |
 
 **Tactical Position Selection** is a data node: it runs the query the moment another node reads its output,
 inside that frame. **Tactical Position Selection (Scheduled)** is an action node: put it in the flow before
@@ -127,6 +128,12 @@ the node that moves the agent, and many agents asking at once stay inside the TP
 query once per agent and reuses it, building again only when the query or the agent changes; each agent's
 first decision still pays that build in the frame it enters the node. The data node builds once per agent
 the same way.
+
+**A project can switch the TPS nodes off.** The two TPS nodes, the `TPS Query` literal, their editor and their tests
+compile when `MODULE_TACTICAL_POSITION_SELECTION_EXIST` is defined and `BH3_TPS_BRIDGE_OFF` is not. They read
+`AIEntities`, `ScriptableObjectDatabase` and Tactical Position Selection's `Adapters.Runtime`; a project that has
+Tactical Position Selection without those modules defines `BH3_TPS_BRIDGE_OFF` in its scripting defines, and the
+nodes leave its build instead of breaking it.
 
 Both take their query on the `Query` port as any TPS query source. Pick a preset on a `TPS Query` literal and
 connect it; a query graph or a query written in C# arrives through a variable or a sub-tree parameter. The port
