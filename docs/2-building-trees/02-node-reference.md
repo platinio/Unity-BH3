@@ -88,7 +88,8 @@ to fill a port that has no default.
 `Boolean` · `Float` · `Integer` · `String` · `Vector2` · `Vector3` · `Variable Key` · `TPS Query` ·
 `This GameObject` · `This Transform`
 
-`TPS Query` only exists when the Tactical Position Selection module is installed.
+`TPS Query` only exists when the Tactical Position Selection module is installed and the bridge is switched on
+(see below).
 
 ## Math
 
@@ -127,6 +128,12 @@ the node that moves the agent, and many agents asking at once stay inside the TP
 query once per agent and reuses it, building again only when the query or the agent changes; each agent's
 first decision still pays that build in the frame it enters the node. The data node builds once per agent
 the same way.
+
+**The bridge is switched off for now.** The two TPS nodes and the `TPS Query` literal compile only when both
+`MODULE_TACTICAL_POSITION_SELECTION_EXIST` and `BH3_TPS_BRIDGE_PORTED` are defined. Nothing defines the second:
+the bridge still reads the old game's entity and query-database modules, which the current Tactical Position
+Selection no longer has. It is switched back on, by deleting that constraint, once it is ported to the current
+module.
 
 Both take their query on the `Query` port as any TPS query source. Pick a preset on a `TPS Query` literal and
 connect it; a query graph or a query written in C# arrives through a variable or a sub-tree parameter. The port

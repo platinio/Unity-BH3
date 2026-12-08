@@ -26,7 +26,8 @@
     "autoReferenced": false,
     "defineConstraints": [
         "UNITY_INCLUDE_TESTS",
-        "MODULE_TACTICAL_POSITION_SELECTION_EXIST"
+        "MODULE_TACTICAL_POSITION_SELECTION_EXIST",
+        "BH3_TPS_BRIDGE_PORTED"
     ],
     "versionDefines": [],
     "noEngineReferences": false
